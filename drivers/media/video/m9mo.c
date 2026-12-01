@@ -994,21 +994,25 @@ static int m9mo_set_OIS_cap_mode(struct v4l2_subdev *sd)
 		M9MO_NEW_OIS_CUR_MODE, &read_ois_cap_mode);
 	CHECK_ERR(err);
 
-	switch (state->running_capture_mode) {
-	case RUNNING_MODE_CONTINUOUS:
-	case RUNNING_MODE_BEST:
-	case RUNNING_MODE_LOWLIGHT:
-	case RUNNING_MODE_AE_BRACKET:
-	case RUNNING_MODE_HDR:
-	case RUNNING_MODE_BLINK:
-	case RUNNING_MODE_BURST:
-		set_ois_cap_mode = 0x05;
-		break;
-	case RUNNING_MODE_SINGLE:
-	case RUNNING_MODE_WB_BRACKET:
-	default:
-		set_ois_cap_mode = 0x04;
-		break;
+	if (state->sensor_mode == SENSOR_MOVIE) {
+		set_ois_cap_mode = (state->fps == 60) ? 0x02 : 0x01;
+	} else {
+		switch (state->running_capture_mode) {
+		case RUNNING_MODE_CONTINUOUS:
+		case RUNNING_MODE_BEST:
+		case RUNNING_MODE_LOWLIGHT:
+		case RUNNING_MODE_AE_BRACKET:
+		case RUNNING_MODE_HDR:
+		case RUNNING_MODE_BLINK:
+		case RUNNING_MODE_BURST:
+			set_ois_cap_mode = 0x05;
+			break;
+		case RUNNING_MODE_SINGLE:
+		case RUNNING_MODE_WB_BRACKET:
+		default:
+			set_ois_cap_mode = 0x04;
+			break;
+		}
 	}
 
 	if (set_ois_cap_mode != read_ois_cap_mode) {
